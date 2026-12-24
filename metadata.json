@@ -1,0 +1,6 @@
+{
+  "name": "Subway Dash 3D",
+  "description": "Corrida infinita 3D sobre trilhos com trens, obstáculos, moedas e poderes especiais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

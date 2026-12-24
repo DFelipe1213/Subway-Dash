@@ -1,0 +1,261 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== GLOBAL HELPERS ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSkin(skinId) {
+      return skinId is string && skinId in ['classic', 'skater', 'solar', 'night'];
+    }
+
+    function isValidBoard(boardId) {
+      return boardId is string && boardId in ['cyan', 'fire', 'lime', 'gold'];
+    }
+
+    function isBoundedInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidPowerLevels(pl) {
+      return pl is map &&
+        pl.keys().hasAll(['jetpack', 'magnet', 'sneakers', 'multiplier']) &&
+        pl.keys().hasOnly(['jetpack', 'magnet', 'sneakers', 'multiplier']) &&
+        isBoundedInt(pl.jetpack, 1, 5) &&
+        isBoundedInt(pl.magnet, 1, 5) &&
+        isBoundedInt(pl.sneakers, 1, 5) &&
+        isBoundedInt(pl.multiplier, 1, 5);
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidUserSave(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'bestScore', 'noCoinBestScore',
+          'noCoinBestDistance', 'noCoinBestTimeMs', 'totalCoins',
+          'totalDistance', 'totalRuns', 'totalBurlas', 'hoverboards',
+          'keys', 'selectedSkin', 'unlockedSkins', 'selectedBoard',
+          'unlockedBoards', 'powerLevels', 'missionProgress',
+          'completedMissions', 'musicMuted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'displayName', 'bestScore', 'noCoinBestScore',
+          'noCoinBestDistance', 'noCoinBestTimeMs', 'totalCoins',
+          'totalDistance', 'totalRuns', 'totalBurlas', 'hoverboards',
+          'keys', 'selectedSkin', 'unlockedSkins', 'selectedBoard',
+          'unlockedBoards', 'powerLevels', 'missionProgress',
+          'completedMissions', 'musicMuted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        isBoundedInt(data.bestScore, 0, 50000000) &&
+        isBoundedInt(data.noCoinBestScore, 0, 50000000) &&
+        isBoundedInt(data.noCoinBestDistance, 0, 1000000) &&
+        isBoundedInt(data.noCoinBestTimeMs, 0, 36000000) &&
+        isBoundedInt(data.totalCoins, 0, 50000000) &&
+        isBoundedInt(data.totalDistance, 0, 50000000) &&
+        isBoundedInt(data.totalRuns, 0, 1000000) &&
+        isBoundedInt(data.totalBurlas, 0, 10000000) &&
+        isBoundedInt(data.hoverboards, 0, 10000) &&
+        isBoundedInt(data.keys, 0, 10000) &&
+        isValidSkin(data.selectedSkin) &&
+        data.unlockedSkins is list &&
+        data.unlockedSkins.size() >= 1 &&
+        data.unlockedSkins.size() <= 10 &&
+        data.unlockedSkins.hasOnly(['classic', 'skater', 'solar', 'night']) &&
+        isValidBoard(data.selectedBoard) &&
+        data.unlockedBoards is list &&
+        data.unlockedBoards.size() >= 1 &&
+        data.unlockedBoards.size() <= 10 &&
+        data.unlockedBoards.hasOnly(['cyan', 'fire', 'lime', 'gold']) &&
+        isValidPowerLevels(data.powerLevels) &&
+        data.missionProgress is map &&
+        data.missionProgress.size() <= 20 &&
+        data.completedMissions is list &&
+        data.completedMissions.size() <= 20 &&
+        data.completedMissions.hasOnly(['coins_40', 'dist_300', 'burlas_5', 'nocoin_200', 'use_board_1', 'power_3', 'runs_5']) &&
+        data.musicMuted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClassicEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'playerName', 'skinId', 'score',
+          'distance', 'burlas', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'playerName', 'skinId', 'score',
+          'distance', 'burlas', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 40 &&
+        isValidSkin(data.skinId) &&
+        isBoundedInt(data.score, 1, 50000000) &&
+        isBoundedInt(data.distance, 0, 1000000) &&
+        isBoundedInt(data.burlas, 0, 100000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNoCoinEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'playerName', 'skinId', 'timeMs',
+          'score', 'distance', 'burlas', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'playerName', 'skinId', 'timeMs',
+          'score', 'distance', 'burlas', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 40 &&
+        isValidSkin(data.skinId) &&
+        isBoundedInt(data.timeMs, 1, 36000000) &&
+        isBoundedInt(data.score, 0, 50000000) &&
+        isBoundedInt(data.distance, 0, 1000000) &&
+        isBoundedInt(data.burlas, 0, 100000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'skinId', 'bestScore', 'text', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorId', 'authorName', 'skinId', 'bestScore', 'text', 'createdAt'
+        ]) &&
+        data.authorId == request.auth.uid &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 30 &&
+        isValidSkin(data.skinId) &&
+        isBoundedInt(data.bestScore, 0, 50000000) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    // ==================== PRIVATE USER CLOUD SAVE ====================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserSave(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserSave(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'bestScore', 'noCoinBestScore',
+          'noCoinBestDistance', 'noCoinBestTimeMs', 'totalCoins',
+          'totalDistance', 'totalRuns', 'totalBurlas', 'hoverboards',
+          'keys', 'selectedSkin', 'unlockedSkins', 'selectedBoard',
+          'unlockedBoards', 'powerLevels', 'missionProgress',
+          'completedMissions', 'musicMuted', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && isOwner(userId);
+    }
+
+    // ==================== PUBLIC CLASSIC LEADERBOARD ====================
+    match /leaderboard_classic/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || existing().score > 0);
+      allow list: if resource.data.score > 0;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidClassicEntry(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidClassicEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().score >= existing().score &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName', 'skinId', 'score', 'distance', 'burlas', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && isOwner(userId);
+    }
+
+    // ==================== PUBLIC NO COIN LEADERBOARD ====================
+    match /leaderboard_nocoin/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || existing().timeMs > 0);
+      allow list: if resource.data.timeMs > 0;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidNoCoinEntry(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidNoCoinEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().timeMs >= existing().timeMs &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName', 'skinId', 'timeMs', 'score', 'distance', 'burlas', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && isOwner(userId);
+    }
+
+    // ==================== REAL-TIME GLOBAL CHAT ====================
+    match /global_chat/{messageId} {
+      allow get: if isValidId(messageId) && resource.data.createdAt > timestamp.date(1970, 1, 1);
+      allow list: if resource.data.createdAt > timestamp.date(1970, 1, 1);
+
+      allow create: if isSignedIn() &&
+        isValidId(messageId) &&
+        isValidChatMessage(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() && isValidId(messageId) && resource.data.authorId == request.auth.uid;
+    }
+  }
+}

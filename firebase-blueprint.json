@@ -1,0 +1,325 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Private cloud save storing the player's coins, records, unlocked skins/boards, power-up levels, and mission progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Best classic score."
+        },
+        "noCoinBestScore": {
+          "type": "integer",
+          "description": "Best No Coin mode score."
+        },
+        "noCoinBestDistance": {
+          "type": "integer",
+          "description": "Best No Coin mode distance in meters."
+        },
+        "noCoinBestTimeMs": {
+          "type": "integer",
+          "description": "Best No Coin survival time in milliseconds."
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Current coin balance."
+        },
+        "totalDistance": {
+          "type": "integer",
+          "description": "Cumulative distance ran in meters."
+        },
+        "totalRuns": {
+          "type": "integer",
+          "description": "Total completed runs."
+        },
+        "totalBurlas": {
+          "type": "integer",
+          "description": "Cumulative burlas performed."
+        },
+        "hoverboards": {
+          "type": "integer",
+          "description": "Current hoverboard count."
+        },
+        "keys": {
+          "type": "integer",
+          "description": "Current revive key count."
+        },
+        "selectedSkin": {
+          "type": "string",
+          "enum": ["classic", "skater", "solar", "night"],
+          "description": "Equipped character skin ID."
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "List of unlocked character skin IDs (max 10)."
+        },
+        "selectedBoard": {
+          "type": "string",
+          "enum": ["cyan", "fire", "lime", "gold"],
+          "description": "Equipped hoverboard skin ID."
+        },
+        "unlockedBoards": {
+          "type": "array",
+          "description": "List of unlocked hoverboard skin IDs (max 10)."
+        },
+        "powerLevels": {
+          "type": "object",
+          "description": "Upgrade levels (1..5) for jetpack, magnet, sneakers, and multiplier."
+        },
+        "missionProgress": {
+          "type": "object",
+          "description": "Map of mission ID to progress count (max 20 keys)."
+        },
+        "completedMissions": {
+          "type": "array",
+          "description": "List of completed mission IDs (max 20)."
+        },
+        "musicMuted": {
+          "type": "boolean",
+          "description": "Whether background music is muted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "bestScore",
+        "noCoinBestScore",
+        "noCoinBestDistance",
+        "noCoinBestTimeMs",
+        "totalCoins",
+        "totalDistance",
+        "totalRuns",
+        "totalBurlas",
+        "hoverboards",
+        "keys",
+        "selectedSkin",
+        "unlockedSkins",
+        "selectedBoard",
+        "unlockedBoards",
+        "powerLevels",
+        "missionProgress",
+        "completedMissions",
+        "musicMuted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassicLeaderboardEntry": {
+      "title": "ClassicLeaderboardEntry",
+      "description": "Public personal-best score entry for the global Classic leaderboard (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Public player nickname.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "skinId": {
+          "type": "string",
+          "enum": ["classic", "skater", "solar", "night"],
+          "description": "Equipped character skin ID."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Personal best classic score."
+        },
+        "distance": {
+          "type": "integer",
+          "description": "Distance in meters for this best run."
+        },
+        "burlas": {
+          "type": "integer",
+          "description": "Total burlas performed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "skinId",
+        "score",
+        "distance",
+        "burlas",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NoCoinLeaderboardEntry": {
+      "title": "NoCoinLeaderboardEntry",
+      "description": "Public personal-best survival time entry for the global No Coin leaderboard (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Public player nickname.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "skinId": {
+          "type": "string",
+          "enum": ["classic", "skater", "solar", "night"],
+          "description": "Equipped character skin ID."
+        },
+        "timeMs": {
+          "type": "integer",
+          "description": "Personal best No Coin time in milliseconds."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Score achieved during the best No Coin run."
+        },
+        "distance": {
+          "type": "integer",
+          "description": "Distance in meters during the best No Coin run."
+        },
+        "burlas": {
+          "type": "integer",
+          "description": "Burlas achieved during the best No Coin run."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "skinId",
+        "timeMs",
+        "score",
+        "distance",
+        "burlas",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GlobalChatMessage": {
+      "title": "GlobalChatMessage",
+      "description": "Public real-time global chat message (no PII).",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sender.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public username of the sender.",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "skinId": {
+          "type": "string",
+          "enum": ["classic", "skater", "solar", "night"],
+          "description": "Sender equipped character skin ID."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Sender best classic score shown next to name."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "skinId",
+        "bestScore",
+        "text",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSave"
+      },
+      "description": "Private per-user cloud save document. Readable and writable strictly by the verified owner."
+    },
+    "/leaderboard_classic/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ClassicLeaderboardEntry"
+      },
+      "description": "Public global Classic high-score leaderboard (one doc per player, zero PII)."
+    },
+    "/leaderboard_nocoin/{userId}": {
+      "schema": {
+        "$ref": "#/entities/NoCoinLeaderboardEntry"
+      },
+      "description": "Public global No Coin survival-time leaderboard (one doc per player, zero PII)."
+    },
+    "/global_chat/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/GlobalChatMessage"
+      },
+      "description": "Real-time global player chat stream (zero PII, immutable messages)."
+    }
+  }
+}
